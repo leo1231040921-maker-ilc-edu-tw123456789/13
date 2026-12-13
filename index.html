@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的私人網站</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #edf5ff;
+  color: #234;
+}
+header {
+  background: #2878c8;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+main {
+  max-width: 700px;
+  margin: 25px auto;
+  padding: 18px;
+}
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 10px #0001;
+}
+input, button {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0;
+  border-radius: 8px;
+  border: 1px solid #ccd8e5;
+  font-size: 16px;
+}
+button {
+  background: #2878c8;
+  color: white;
+  border: 0;
+  cursor: pointer;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+nav button { width: auto; flex: 1; }
+img { max-width: 100%; border-radius: 10px; }
+.hidden { display: none; }
+.notice { color: #b33; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>我的私人網站</h1>
+  <p>歡迎來到我的網站</p>
+</header>
+
+<main>
+  <section id="login" class="panel">
+    <h2>網站登入</h2>
+    <input id="password" type="password"
+      placeholder="請輸入密碼">
+    <button onclick="login('visitor')">訪客登入</button>
+    <button onclick="login('admin')">管理員登入</button>
+    <p id="message" class="notice"></p>
+  </section>
+
+  <section id="website" class="hidden">
+    <div class="panel">
+      <h2 id="welcome">歡迎</h2>
+      <nav>
+        <button onclick="showPage('home')">首頁</button>
+        <button onclick="showPage('about')">關於我</button>
+        <button onclick="showPage('album')">相簿</button>
+        <button onclick="showPage('music')">音樂</button>
+        <button onclick="logout()">登出</button>
+      </nav>
+    </div>
+
+    <div id="home" class="panel page">
+      <h2>首頁</h2>
+      <p>歡迎來到我的網站！</p>
+    </div>
+
+    <div id="about" class="panel page hidden">
+      <h2>關於我</h2>
+      <p>這裡可以介紹你的興趣和作品。</p>
+    </div>
+
+    <div id="album" class="panel page hidden">
+      <h2>我的相簿</h2>
+      <p>選擇圖片來預覽：</p>
+      <input type="file" accept="image/*"
+        onchange="previewImage(event)">
+      <img id="preview" alt="圖片預覽">
+    </div>
+
+    <div id="music" class="panel page hidden">
+      <h2>音樂</h2>
+      <input type="file" id="musicFile"
+        accept="audio/*">
+      <button onclick="playMusic()">播放音樂</button>
+      <button onclick="pauseMusic()">暫停音樂</button>
+      <audio id="audio" controls></audio>
+    </div>
+
+    <div id="admin" class="panel hidden">
+      <h2>管理員專區</h2>
+      <p>你目前以管理員身分登入。</p>
+      <p>這只是本機示範版，並沒有真正的伺服器權限保護。</p>
+    </div>
+  </section>
+</main>
+
+<script>
+// 請在自己的平板上填入兩組密碼
+const VISITOR_PASSWORD = "請填入訪客密碼";
+const ADMIN_PASSWORD = "請填入管理員密碼";
+
+let role = "";
+
+function login(type) {
+  const entered = document.getElementById("password").value;
+  const correct = type === "admin"
+    ? ADMIN_PASSWORD
+    : VISITOR_PASSWORD;
+
+  if (entered !== correct) {
+    document.getElementById("message").textContent =
+      "密碼錯誤，請再試一次。";
+    return;
+  }
+
+  role = type;
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("website").classList.remove("hidden");
+  document.getElementById("welcome").textContent =
+    type === "admin" ? "管理員您好！" : "訪客您好！";
+
+  document.getElementById("admin").classList.toggle(
+    "hidden", type !== "admin"
+  );
+  showPage("home");
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(page =>
+    page.classList.add("hidden")
+  );
+  document.getElementById(id).classList.remove("hidden");
+  document.getElementById("admin").classList.toggle(
+    "hidden", role !== "admin"
+  );
+}
+
+function logout() {
+  role = "";
+  document.getElementById("website").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("password").value = "";
+  document.getElementById("message").textContent = "";
+}
+
+function previewImage(event) {
+  const file = event.target.files[0];
+  if (file) {
+    document.getElementById("preview").src =
+      URL.createObjectURL(file);
+  }
+}
+
+function playMusic() {
+  const file = document.getElementById("musicFile").files[0];
+  if (file) {
+    const audio = document.getElementById("audio");
+    audio.src = URL.createObjectURL(file);
+    audio.play();
+  }
+}
+
+function pauseMusic() {
+  document.getElementById("audio").pause();
+}
+</script>
+
+</body>
+</html>
